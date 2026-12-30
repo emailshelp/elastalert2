@@ -1280,6 +1280,12 @@ def test_notify_email(ea):
         ea.send_notification_email('omg', rule=ea.rules[0])
         assert set(mock_smtp.sendmail.call_args_list[3][0][1]) == set(['baz@baz.baz'])
 
+        # Long headers are folded, RFC 5322 allows at most 998 characters in a line
+        ea.notify_email = ['user-%03d@example.com' % i for i in range(60)]
+        ea.send_notification_email('omg')
+        message = mock_smtp.sendmail.call_args_list[4][0][2]
+        assert max(len(line) for line in message.splitlines()) <= 998
+
 
 def test_uncaught_exceptions(ea):
     e = Exception("Errors yo!")

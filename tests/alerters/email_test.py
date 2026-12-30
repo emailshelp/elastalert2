@@ -3,6 +3,7 @@ import datetime
 import logging
 import pytest
 
+from email import message_from_string, policy
 from unittest import mock
 
 from elastalert.alerters.email import EmailAlerter
@@ -310,7 +311,7 @@ def test_email_with_cc_and_bcc():
 
         assert 'Reply-To: test@example.com' in body
         assert 'To: testing@test.test' in body
-        assert 'CC: test1@test.com,test2@test.com' in body
+        assert 'CC: test1@test.com, test2@test.com' in body
         assert 'From: testfrom@test.test' in body
 
 
@@ -661,3 +662,35 @@ def test_email_format_html():
         assert 'From: testfrom@test.test' in body
         assert 'Subject: Test alert for test_value, owned by owner_value' in body
         assert 'Content-Type: text/html; charset="utf-8"' in body
+
+
+@pytest.mark.parametrize('email_format', [None, 'html'])
+def test_email_folds_long_headers(email_format):
+    subject = 'Disk is almost full on ' + ', '.join('server-%03d' % i for i in range(100))
+    cc = ['cc-user-%03d@example.com' % i for i in range(60)]
+    rule = {
+        'name': 'test alert',
+        'email': ['user-%03d@example.com' % i for i in range(60)],
+        'from_addr': 'testfrom@test.test',
+        'type': mock_rule(),
+        'timestamp_field': '@timestamp',
+        'alert_subject': subject,
+        'cc': cc
+    }
+    if email_format:
+        rule['email_format'] = email_format
+    with mock.patch('elastalert.alerters.email.SMTP') as mock_smtp:
+        mock_smtp.return_value = mock.Mock()
+
+        alert = EmailAlerter(rule)
+        alert.alert([{'test_term': 'test_value'}])
+
+        raw = mock_smtp.return_value.sendmail.call_args[0][2]
+
+    # RFC 5322 section 2.1.1: a line must not be longer than 998 characters
+    assert max(len(line) for line in raw.splitlines()) <= 998
+
+    message = message_from_string(raw, policy=policy.default)
+    assert message['Subject'] == subject
+    assert [address.addr_spec for address in message['To'].addresses] == rule['email']
+    assert [address.addr_spec for address in message['CC'].addresses] == cc

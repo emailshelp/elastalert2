@@ -2091,7 +2091,7 @@ class ElastAlerter(object):
 
         try:
             smtp = SMTP(self.smtp_host)
-            smtp.sendmail(self.from_addr, recipients, email.as_string())
+            smtp.sendmail(self.from_addr, recipients, email.as_string(maxheaderlen=78))
         except (SMTPException, error) as e:
             elastalert_logger.error('Error connecting to SMTP host: %s' % (e), {'email_body': email_body})
 

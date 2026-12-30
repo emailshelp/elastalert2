@@ -86,7 +86,7 @@ class EmailAlerter(Alerter):
         email_msg['Reply-To'] = self.rule.get('email_reply_to', email_msg['To'])
         email_msg['Date'] = formatdate()
         if self.rule.get('cc'):
-            email_msg['CC'] = ','.join(self.rule['cc'])
+            email_msg['CC'] = ', '.join(self.rule['cc'])
             to_addr = to_addr + self.rule['cc']
         if self.rule.get('bcc'):
             to_addr = to_addr + self.rule['bcc']
@@ -118,7 +118,8 @@ class EmailAlerter(Alerter):
             raise EAException("Error connecting to SMTP host: %s" % (e))
         except SMTPAuthenticationError as e:
             raise EAException("SMTP username/password rejected: %s" % (e))
-        self.smtp.sendmail(self.from_addr, to_addr, email_msg.as_string())
+        # Fold long headers, a line over 998 characters is refused or bounced (RFC 5322 section 2.1.1)
+        self.smtp.sendmail(self.from_addr, to_addr, email_msg.as_string(maxheaderlen=78))
         self.smtp.quit()
 
         elastalert_logger.info("Sent email to %s" % (to_addr))
