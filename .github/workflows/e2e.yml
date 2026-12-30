@@ -1,0 +1,35 @@
+name: e2e
+on:
+  push:
+    branches: [ e2e-email-test ]
+permissions:
+  contents: read
+jobs:
+  test-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: fold-email-headers }
+      - run: sudo make clean; sudo make test-docker
+  email-alert:
+    runs-on: ubuntu-latest
+    services:
+      es:
+        image: docker.elastic.co/elasticsearch/elasticsearch:8.19.0
+        env: { discovery.type: single-node, xpack.security.enabled: "false", ES_JAVA_OPTS: "-Xms1g -Xmx1g" }
+        ports: [ "9200:9200" ]
+        options: --health-cmd "curl -sf localhost:9200/_cluster/health" --health-interval 5s --health-retries 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with: { ref: master, path: before }
+      - uses: actions/checkout@v6
+        with: { ref: fold-email-headers, path: after }
+      - run: pip install aiosmtpd
+      - run: docker build -q -t ea-before before && docker build -q -t ea-after after
+      - name: before
+        run: |
+          e2e/run.sh ea-before before
+          if [ -e /tmp/before.eml ]; then echo "email arrived, bug not reproduced"; exit 1; else echo "no email arrived"; fi
+      - name: after
+        run: e2e/run.sh ea-after after; python3 e2e/check.py /tmp/after.eml

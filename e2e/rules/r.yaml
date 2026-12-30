@@ -1,0 +1,57 @@
+name: long subject
+type: any
+index: logs-e2e
+filter: []
+alert: email
+email: ["ops@example.org"]
+cc:
+  - "cc-user-000@example.org"
+  - "cc-user-001@example.org"
+  - "cc-user-002@example.org"
+  - "cc-user-003@example.org"
+  - "cc-user-004@example.org"
+  - "cc-user-005@example.org"
+  - "cc-user-006@example.org"
+  - "cc-user-007@example.org"
+  - "cc-user-008@example.org"
+  - "cc-user-009@example.org"
+  - "cc-user-010@example.org"
+  - "cc-user-011@example.org"
+  - "cc-user-012@example.org"
+  - "cc-user-013@example.org"
+  - "cc-user-014@example.org"
+  - "cc-user-015@example.org"
+  - "cc-user-016@example.org"
+  - "cc-user-017@example.org"
+  - "cc-user-018@example.org"
+  - "cc-user-019@example.org"
+  - "cc-user-020@example.org"
+  - "cc-user-021@example.org"
+  - "cc-user-022@example.org"
+  - "cc-user-023@example.org"
+  - "cc-user-024@example.org"
+  - "cc-user-025@example.org"
+  - "cc-user-026@example.org"
+  - "cc-user-027@example.org"
+  - "cc-user-028@example.org"
+  - "cc-user-029@example.org"
+  - "cc-user-030@example.org"
+  - "cc-user-031@example.org"
+  - "cc-user-032@example.org"
+  - "cc-user-033@example.org"
+  - "cc-user-034@example.org"
+  - "cc-user-035@example.org"
+  - "cc-user-036@example.org"
+  - "cc-user-037@example.org"
+  - "cc-user-038@example.org"
+  - "cc-user-039@example.org"
+  - "cc-user-040@example.org"
+  - "cc-user-041@example.org"
+  - "cc-user-042@example.org"
+  - "cc-user-043@example.org"
+  - "cc-user-044@example.org"
+from_addr: elastalert@example.org
+smtp_host: 127.0.0.1
+smtp_port: 2525
+alert_subject: "Error: {0}"
+alert_subject_args: ["message"]
